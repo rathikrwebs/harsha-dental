@@ -511,8 +511,7 @@ button {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: saturate(0.95) brightness(1.03);
-  transform: scale(1.03) translateZ(0);
+  transform: scale(1.02) translateZ(0);
   will-change: transform;
   animation: slowZoom 24s ease-in-out infinite alternate;
 }
@@ -2014,6 +2013,46 @@ button {
   .hero {
     min-height: auto;
     padding: 3.5rem 0;
+  }
+  /* Eliminate mobile GPU lag: disable continuous hero zoom, blur layers & content-visibility jumps */
+  .hero-bg img {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+  .site-header,
+  .hero-badge,
+  .dock-tile,
+  .hero-card,
+  .craft-float-badge,
+  .mobile-drawer,
+  .modal-backdrop,
+  .btn-outline-gold {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .site-header {
+    background: rgba(255, 253, 249, 0.98);
+  }
+  .hero-card,
+  .hero-badge,
+  .dock-tile {
+    background: rgba(255, 253, 249, 0.95);
+    box-shadow: 0 8px 20px rgba(49, 20, 59, 0.06);
+  }
+  .marquee-track {
+    animation-duration: 42s;
+  }
+  .status-dot {
+    animation: none;
+  }
+  .section-ivory,
+  .section-oxblood {
+    content-visibility: visible;
+  }
+  .reveal {
+    transition-duration: 0.32s;
+    transform: translateY(10px);
   }
 }
 
