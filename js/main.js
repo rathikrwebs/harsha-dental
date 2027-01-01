@@ -180,11 +180,24 @@ function updateLiveStatus() {
   }
 }
 
-/* 2. Sticky Header Scroll Effect */
+/* 2. Sticky Header Scroll Effect (Passive + rAF throttled for 60fps) */
 const header = document.getElementById("siteHeader");
-window.addEventListener("scroll", () => {
-  if (header) header.classList.toggle("scrolled", window.scrollY > 40);
-});
+if (header) {
+  let ticking = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          header.classList.toggle("scrolled", window.scrollY > 40);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+}
 
 /* 3. Mobile Menu Drawer */
 const mobileDrawer = document.getElementById("mobileDrawer");
@@ -386,20 +399,39 @@ document.querySelectorAll(".faq-question").forEach((btn) => {
   });
 });
 
-/* 10. Scroll Reveal Observer */
-const revealObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        revealObserver.unobserve(entry.target);
-      }
+/* 10. Scroll Reveal Observer (fast & fail-safe) */
+const revealEls = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
+  );
+  revealEls.forEach((el) => revealObserver.observe(el));
+  // Safety net so no element ever stays hidden on ultra-tall screens
+  setTimeout(() => {
+    revealEls.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 1.15) el.classList.add("visible");
     });
-  },
-  { threshold: 0.12 }
-);
+  }, 600);
+} else {
+  revealEls.forEach((el) => el.classList.add("visible"));
+}
 
-document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+/* 10b. Escape Key Support for Modal & Mobile Drawer */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeModal();
+    if (mobileDrawer) mobileDrawer.classList.remove("open");
+  }
+});
 
 /* 11. Back to Top */
 const topBtn = document.getElementById("scrollTopBtn");
