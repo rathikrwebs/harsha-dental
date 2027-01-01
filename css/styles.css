@@ -80,7 +80,9 @@ body {
   background-color: var(--ivory-100);
   line-height: 1.65;
   overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 img {
@@ -510,8 +512,9 @@ button {
   object-fit: cover;
   object-position: center;
   filter: saturate(0.95) brightness(1.03);
-  transform: scale(1.03);
-  animation: slowZoom 22s ease-in-out infinite alternate;
+  transform: scale(1.03) translateZ(0);
+  will-change: transform;
+  animation: slowZoom 24s ease-in-out infinite alternate;
 }
 
 @keyframes slowZoom {
@@ -742,6 +745,8 @@ button {
   display: flex;
   width: max-content;
   gap: 2.75rem;
+  will-change: transform;
+  transform: translateZ(0);
   animation: marqueeScroll 32s linear infinite;
 }
 
@@ -1942,13 +1947,36 @@ button {
 /* Scroll Reveal */
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s var(--ease-lux), transform 0.7s var(--ease-lux);
+  transform: translateY(18px);
+  transition: opacity 0.52s var(--ease-lux), transform 0.52s var(--ease-lux);
 }
 
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Below-the-fold rendering performance */
+.section-ivory,
+.section-oxblood {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+/* Respect Reduced Motion for accessibility & smoothness */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Responsive Breakpoints */
